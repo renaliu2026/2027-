@@ -33,6 +33,15 @@ button:focus-visible{outline:3px solid #d4281c;outline-offset:3px}
 </style>
 </head>
 <body>
+<style>#inapp{background:#1d1210;color:#fff6e0;padding:10px 16px;font-size:15px;text-align:center}#inapp a{color:#f4b52e;font-weight:900;display:inline-block;padding:8px}</style>
+<div id="inapp" hidden>這個 App 的視窗會跟著手指跑 <a id="out" href="?openExternalBrowser=1">用瀏覽器開</a></div>
+<script>
+/* LINE 內建瀏覽器往下滑會拖走整個視窗，網頁擋不住，所以自動改用手機瀏覽器開 */
+{const u=new URL(location.href),k='openExternalBrowser',a=navigator.userAgent,line=/\bLine\//i.test(a);
+if(line){document.getElementById('inapp').hidden=false;if(!u.searchParams.has(k)){u.searchParams.set(k,'1');location.replace(u)}}
+else{if(/FBAN|FBAV|Instagram|Barcelona/.test(a)){const b=document.getElementById('inapp');b.hidden=false;b.textContent='視窗會跟著手指跑的話，請點選單改用瀏覽器開啟'}
+if(u.searchParams.has(k)){u.searchParams.delete(k);history.replaceState(null,'',u)}}}
+</script>
 <main>
 <h1>亂畫開運字</h1>
 <p id="lead">隨便畫幾筆，決定你的 2027 開運字</p>
@@ -90,6 +99,7 @@ dl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0;text-align:left}
 dl div{background:#d4281c;color:#fff6e0;border-radius:6px;padding:9px 12px}
 dl div+div{background:#1d1210}
 dt{font-weight:900;font-size:20px;line-height:1.2}dd{margin:0;font-size:15px;line-height:1.45}
+#alt{display:flex;align-items:center;gap:8px;font-size:15px;margin-bottom:10px}#alts{display:flex;gap:8px}#alts button{min-height:44px;min-width:44px;padding:0;font:400 24px/1 "Yuji Boku","BiauKai",serif}
 #say{min-height:1.5em;font-size:14px;margin-top:10px}
 </style>
 <div id="tools" class="row">
@@ -98,6 +108,7 @@ dt{font-weight:900;font-size:20px;line-height:1.2}dd{margin:0;font-size:15px;lin
 <section id="res" hidden aria-live="polite">
   <h2 id="line"></h2>
   <div id="cmp"><canvas id="thumb" width="152" height="152" role="img" aria-label="你的原稿"></canvas><p id="read"></p></div>
+  <div id="alt"><span>羊看錯了？改成</span><span id="alts"></span></div>
   <dl><div><dt>宜</dt><dd id="yes"></dd></div><div><dt>忌</dt><dd id="no"></dd></div></dl>
   <div class="row"><button id="again" class="go">再畫一張</button><button id="copy">複製結果</button></div>
 </section>
@@ -150,7 +161,83 @@ const WORDS=`懶|明年最大的突破，是換一個姿勢躺。|平躺、側�
 安|平安就是最大的爆點。|報平安|半夜傳「在嗎」
 笨|裝笨會幫你省下一整年的工作量。|說「我不太會」|不小心做得很好
 鬼|鬼點子特別多，其中一個能用。|記在手機裡|半夜就去做
-福|很普通，但很夠用的那種福氣。|收下|貼倒了又去扶正`.split('\n').map(l=>l.split('|'));
+福|很普通，但很夠用的那種福氣。|收下|貼倒了又去扶正
+財|財神有看到你寫的字，正在確認地址。|把門口掃乾淨|假裝不在家
+富|富有的定義很廣，冰箱滿也算。|補貨|打開銀行App對答案
+貴|會遇到貴人，也會遇到很貴的東西。|分清楚這兩個|說「刷卡」
+金|是金子總會發光，但你可以先睡飽。|多喝金桔茶|對著路燈許願
+吉|大吉大利，附近剛好有開雞排。|加辣|只買一份
+喜|會有一件小事讓你開心一整天。|偷笑|急著解釋
+樂|快樂會準時送達，不用簽收。|哼歌|問「然後呢」
+愛|愛會來，可能是人，可能是滷肉飯。|兩個都要|叫它們二選一
+心|心情穩如泰山，除非有人動你的布丁。|在布丁上寫名字|跟室友講道理
+美|明年的你自帶濾鏡，連證件照都還可以。|多照鏡子|點開前鏡頭
+王|你是自己生活的王，國土大約五坪。|巡視冰箱|找人來朝貢
+大|會有大事發生，例如買到大份的。|加大|自己吃完
+小|小確幸很多，多到需要一個抽屜。|收集|整理抽屜
+人|很多人會來找你，其中兩個是真的有事。|先問什麼事|直接說好
+天|天塌下來，有個子高的人頂著。|站他旁邊|長太高
+日|日子一天一天過，這點你做得很好。|撕日曆|一次撕三張
+月|月亮會陪你加班，但不會幫你打字。|早點回家|跟月亮抱怨
+水|遇水則發，遇飲料店則停。|多喝水|說珍奶也是水
+木|你會像樹一樣，站著也有人來乘涼。|曬太陽|被貼小廣告
+土|腳踏實地，順便踩到一顆柚子。|穿拖鞋|赤腳追垃圾車
+石|頭很硬，運氣更硬。|硬撐一下|跟石頭比
+田|會有收成，至少陽台那盆蔥會。|種蔥|幫蔥取名字
+竹|節節高升，但中間是空的也沒關係。|吃筍|硬裝很滿
+口|有口福，也有口誤。|先吃再說|先說再吃
+手|手氣很順，請把握抽衛生紙的時機。|洗手|留言說「手滑」
+力|力氣剛好夠用，一格都不浪費。|搭電扶梯|幫朋友搬家
+子|會有人叫你「孩子」，你剛好也想當。|耍賴|被叫去寫作業
+女|今年女王是你，王冠可以用髮箍代替。|抬頭挺胸|低頭找王冠
+生|生生不息，連訊息也是。|關通知|全部已讀
+年|年年有今日，歲歲都說要運動。|買運動鞋|穿去買鹹酥雞
+新|新的一年，舊的你，非常夠用。|換新牙刷|立十個新希望
+春|春天會來找你，順便帶過敏。|帶衛生紙|用力聞花
+夏|熱情滿滿，冷氣也要滿滿。|吃冰|出門曬棉被
+秋|秋高氣爽，你終於可以穿那件外套。|穿那件外套|問它為什麼變緊
+冬|冬天很長，被窩很深。|不出來|伸一隻腳試溫度
+夢|會夢到很重要的事，然後忘記。|再睡一次找找看|講給別人聽
+順|一路綠燈，連電梯都在等你。|走路帶風|太感動停下來拍照
+平|平平安安，平平淡淡，平平都是第二杯。|找朋友平分|自己喝兩杯
+和|和氣生財，和牛也可以。|微笑|算和牛一片多少
+龍|你有龍的氣勢，跟蝦仁的膽。|兩個都點|自我介紹時講出來
+虎|虎虎生風，主要是走去吃飯的時候。|走快一點|假裝沒餓
+馬|馬上有好事，馬上是多上不清楚。|等一下下|問幾點
+牛|你很牛，而且會有草吃。|吃牛肉麵|想太深
+兔|跑得很快，尤其是下班。|先收包包|回頭拿水壺
+蛇|會很滑溜，麻煩抓不到你。|繞路走|走直線
+猴|今年點子多，坐不住也合理。|站起來晃|搶別人的香蕉
+豬|能吃能睡，是一種天賦。|發揮天賦|解釋天賦
+家|回家的路會變短，沙發會變軟。|早點回家|一坐下就說等等要洗澡
+門|會開一扇窗，也會忘記帶鑰匙。|備份鑰匙|爬那扇窗
+車|等車不用等很久，除非你在趕時間。|早五分鐘出門|說「應該來得及」
+米|不為五斗米折腰，因為現在有宅配。|叫宅配|自己扛上五樓
+肉|會長肉，長在你剛好需要的地方。|吃|問是哪裡
+酒|小酌怡情，大醉會傳訊息。|喝水|拿手機
+書|書中自有黃金屋，先翻開第一頁。|翻開|買第八本
+星|有人把你當明星，那個人是你家的狗。|簽名給牠|戴墨鏡進門
+雲|飄來飄去，也算是一種行程。|放空|被問在想什麼
+雪|冷的笑話會突然受歡迎。|講|講第二個
+神|神救援會出現，雖然他只是借你充電線。|說謝謝|忘記還
+帥|帥是一時的，但你明年剛好就在那一時。|走路慢一點|撞到玻璃門
+快|好消息會比外送快。|接電話|催外送
+成|會成功，只是跟原本計畫的不是同一件。|順勢鞠躬|承認是意外
+功|武功練成了，是遙控器不用找就能拿到。|伸手|表演給人看
+高|會高人一等，在排隊的時候。|排隊|插隊
+飛|會起飛，行李可能晚一班。|手提帶內褲|全部托運
+食|食神降臨，泡麵也能煮出三星。|加蛋|拍照修圖到涼掉
+玩|會玩得很開心，正事它自己會等。|出去玩|帶筆電
+我|你寫了「我」。很好，明年先顧自己。|自私一點點|太客氣
+友|朋友會突然約你，而且地點離你家很近。|答應|說「改天」
+想|想太多的事都不會發生。|想宵夜|想三年前那句話
+忍|忍一下風平浪靜，忍太久會放屁。|適度釋放|在電梯裡
+靜|世界會安靜十分鐘，請好好使用。|關門|用來滑手機
+紅|會紅，先從曬紅開始。|擦防曬|跟記者說不方便
+白|有些事裝作一片空白就好。|裝傻|穿白衣吃咖哩
+開|心開、運開、罐頭也一拉就開。|打開窗戶|開會
+運|好運在配送中，請保持電話暢通。|接陌生電話一次|接第二次
+走|說走就走，走到便利商店也算。|走|走到一半想不起來要買什麼`.split('\n').map(l=>l.split('|'));
 const EGGS={
  dot:['點','你只點了一下。這個效率，明年要什麼有什麼。','點餐','被點名'],
  one:['一','你畫了一條線，它就是一。羊無話可說。','一次做一件事','一直改'],
@@ -168,16 +255,17 @@ $('flecks').innerHTML=f}
 
 /* 書法字型：只下載用得到的字 */
 const all=WORDS.map(w=>w[0]).join('')+'點一滿亂畫開運字';
-const fontReady=new Promise(ok=>{setTimeout(ok,4000);const l=document.createElement('link');l.rel='stylesheet';
- l.onload=()=>document.fonts.load('100px "Yuji Boku"',all).then(ok,ok);l.onerror=ok;
- l.href='https://fonts.googleapis.com/css2?family=Yuji+Boku&display=swap&text='+encodeURIComponent([...new Set(all)].join(''));document.head.append(l)});
+const uniq=encodeURIComponent([...new Set(all)].join(''));
+const font=(fam,q)=>new Promise(ok=>{const l=document.createElement('link');l.rel='stylesheet';l.onload=()=>document.fonts.load(q,all).then(ok,ok);l.onerror=ok;
+ l.href=`https://fonts.googleapis.com/css2?family=${fam}&display=swap&text=${uniq}`;document.head.append(l)});
+const fontReady=Promise.race([new Promise(ok=>setTimeout(ok,6000)),Promise.all([font('Yuji+Boku','100px "Yuji Boku"'),font('Noto+Sans+TC:wght@200','200 100px "Noto Sans TC"')])]);
 
 /* 毛筆 */
 function clip(g){g.beginPath();g.moveTo(300,12);g.lineTo(588,300);g.lineTo(300,588);g.lineTo(12,300);g.closePath();g.clip()}
 function seg(g,a,b){const d=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(d/2));
  for(let i=0;i<=n;i++){const t=i/n;g.beginPath();g.arc(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,(a[2]+(b[2]-a[2])*t)/2,0,7);g.fill()}}
-function paint(g,k){g.save();g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,600,600);clip(g);g.fillStyle=INK;
- for(const s of S)s.p.forEach((q,i)=>seg(g,s.p[Math.max(0,i-1)],q));g.restore()}
+function paint(g,k,thin){g.save();g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,600,600);clip(g);g.fillStyle=INK;
+ for(const s of S)s.p.forEach((q,i)=>{const l=s.p[Math.max(0,i-1)];thin?seg(g,[l[0],l[1],thin],[q[0],q[1],thin]):seg(g,l,q)});g.restore()}
 const at=e=>{const r=pad.getBoundingClientRect();return[(e.clientX-r.left)/r.width*600,(e.clientY-r.top)/r.height*600]};
 function look(x,y){const dx=x-300,dy=y+20,d=Math.hypot(dx,dy)||1;$('eyes').setAttribute('transform',`translate(${dx/d*9} ${dy/d*9})`)}
 function ui(){const n=S.length;$('undo').disabled=$('wipe').disabled=$('go').disabled=!n||mode!=='draw';$('hint').style.opacity=n||cur||mode!=='draw'?0:1}
@@ -197,33 +285,44 @@ pad.addEventListener('pointerup',up);pad.addEventListener('pointercancel',up);
 for(const t of['touchstart','touchmove'])$('board').addEventListener(t,e=>{if(mode!=='done'&&e.cancelable)e.preventDefault()},{passive:false});
 document.addEventListener('touchmove',e=>{if((cur||mode==='draw'&&document.documentElement.scrollHeight<=innerHeight+2)&&e.cancelable)e.preventDefault()},{passive:false});
 
-/* 比對：把塗鴉和每個字都縮成 14x14 的墨色圖，看誰最像 */
-const N=14,work=document.createElement('canvas');work.width=work.height=200;const w=work.getContext('2d',{willReadFrequently:true});
+/* 比對：看每個位置的筆畫往哪個方向走（橫、豎、撇、捺），再跟每個字比，挑最像的那個 */
+const M=60,D=20,O=4,work=document.createElement('canvas');work.width=work.height=200;const w=work.getContext('2d',{willReadFrequently:true});
+function blur(a,n){for(const[p,q]of[[1,n],[n,1]])for(let k=0;k<2;k++){const o=a.slice();for(let i=0;i<n;i++)for(let j=0;j<n;j++){const c=i*q+j*p;a[c]=(o[j?c-p:c]+2*o[c]+o[j<n-1?c+p:c])/4}}}
 function grid(){const d=w.getImageData(0,0,200,200).data;let a=200,b=200,x2=0,y2=0,ink=0;
  for(let y=0;y<200;y++)for(let x=0;x<200;x++)if(d[(y*200+x)*4+3]>90){ink++;a=Math.min(a,x);x2=Math.max(x2,x);b=Math.min(b,y);y2=Math.max(y2,y)}
- const m=Math.max(x2-a,y2-b,1)+1,ox=(a+x2-m)/2,oy=(b+y2-m)/2,g=new Float32Array(N*N);
- for(let y=b;y<=y2;y++)for(let x=a;x<=x2;x++)if(d[(y*200+x)*4+3]>90){const u=(x-ox)/m*(N-1),v=(y-oy)/m*(N-1),i=Math.floor(u),j=Math.floor(v),p=u-i,q=v-j;
-  for(const[I,J,W]of[[i,j,(1-p)*(1-q)],[i+1,j,p*(1-q)],[i,j+1,(1-p)*q],[i+1,j+1,p*q]])if(I>=0&&J>=0&&I<N&&J<N)g[J*N+I]+=W}
- const s=Math.hypot(...g)||1;return{g:g.map(v=>v/s),ink:ink/40000,w:(x2-a)*3,h:(y2-b)*3}}
+ const W=x2-a+1,H=y2-b+1,L=Math.max(W,H,1),fit=v=>L*Math.pow(v/L,.25),sx=fit(W)/W/L*(M-9),sy=fit(H)/H/L*(M-9),ox=M/2-(a+x2)/2*sx,oy=M/2-(b+y2)/2*sy,g=new Float32Array(M*M);
+ for(let j=0;j<M;j++)for(let i=0;i<M;i++){let s=0;for(let v=0;v<3;v++)for(let u=0;u<3;u++){const X=Math.round((i+(u-1)/3-ox)/sx),Y=Math.round((j+(v-1)/3-oy)/sy);if(X>=a&&X<=x2&&Y>=b&&Y<=y2)s+=d[(Y*200+X)*4+3]}g[j*M+i]=s/2295}
+ blur(g,M);const f=new Float32Array(D*D*O),cell=M/D;
+ for(let y=1;y<M-1;y++)for(let x=1;x<M-1;x++){const c=y*M+x,gx=g[c+1]-g[c-1],gy=g[c+M]-g[c-M],m=Math.hypot(gx,gy);if(m<.01)continue;
+  const t=((Math.atan2(gy,gx)+Math.PI*2)%Math.PI)/Math.PI*O,k=Math.floor(t),r=t-k,u=x/cell-.5,v=y/cell-.5,i=Math.floor(u),j=Math.floor(v),p=u-i,q=v-j;
+  for(const[I,J,z]of[[i,j,(1-p)*(1-q)],[i+1,j,p*(1-q)],[i,j+1,(1-p)*q],[i+1,j+1,p*q]])if(I>=0&&J>=0&&I<D&&J<D){f[(J*D+I)*O+k%O]+=m*z*(1-r);f[(J*D+I)*O+(k+1)%O]+=m*z*r}}
+ for(let o=0;o<O;o++){const a=new Float32Array(D*D);for(let i=0;i<D*D;i++)a[i]=f[i*O+o];blur(a,D);for(let i=0;i<D*D;i++)f[i*O+o]=Math.sqrt(a[i])}
+ const s=Math.hypot(...f)||1;return{g:f.map(v=>v/s),ink:ink/40000,w:(x2-a)*3,h:(y2-b)*3}}
+/* 每一格都允許往旁邊找最多兩格，手寫歪掉也對得上 */
+function near(A,B){let sum=0;for(let y=0;y<D;y++)for(let x=0;x<D;x++){let best=1e9;
+ for(let v=-2;v<=2;v++)for(let u=-2;u<=2;u++){let e=(u*u+v*v)*PEN;for(let j=-1;j<=1&&e<best;j++)for(let i=-1;i<=1;i++){const X=x+i,Y=y+j,P=X+u,Q=Y+v,a=X>=0&&Y>=0&&X<D&&Y<D?(Y*D+X)*O:-1,b=P>=0&&Q>=0&&P<D&&Q<D?(Q*D+P)*O:-1;
+  for(let o=0;o<O;o++){const d=(a<0?0:A[a+o])-(b<0?0:B[b+o]);e+=d*d}}if(e<best)best=e}sum+=best}return sum/9}
+const PEN=.0012,alike=(A,B)=>1-(near(A,B)+near(B,A))/2;
 const dot=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=a[i]*b[i];return s};
-function glyph(ch,g,size){g.clearRect(0,0,size,size);g.fillStyle=INK;g.font=`${size*.8}px ${FONT}`;g.textAlign='center';g.textBaseline='alphabetic';
+function glyph(ch,g,size,font=FONT){g.clearRect(0,0,size,size);g.fillStyle=INK;g.font=`${font===FONT?'':'200 '}${size*.8}px ${font}`;g.textAlign='center';g.textBaseline='alphabetic';
  const m=g.measureText(ch);g.fillText(ch,size/2+(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)/2,size/2+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2)}
 let G=null;
-function bank(){if(G)return G;G=WORDS.map(x=>{w.setTransform(1,0,0,1,0,0);glyph(x[0],w,200);return{g:grid().g}});
- for(const a of G){let s=0;for(const b of G)s+=dot(a.g,b.g);a.m=s/G.length}return G}
-function judge(){paint(w,1/3);w.setTransform(1,0,0,1,0,0);const me=grid(),n=S.length;
- let len=0,ms=0,turn=0,rise=0,hash=2166136261;
+function bank(){return G||(G=WORDS.map(x=>[FONT,'"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif'].map(f=>{w.setTransform(1,0,0,1,0,0);glyph(x[0],w,200,f);return grid().g})),
+ G.forEach(a=>{a.m=0;for(const b of G)a.m+=(dot(a[0],b[0])+dot(a[1],b[1]))/2/G.length}),G)}
+/* 筆畫多的字跟誰都有點像，扣一點分才公平 */
+const FAIR=.15,score=v=>Math.round(Math.max(0,Math.min(99,Math.sqrt(Math.max(0,v))*100)));
+function judge(){const full=(paint(w,1/3),grid().ink);paint(w,1/3,13);w.setTransform(1,0,0,1,0,0);const me=grid(),n=S.length;
+ let len=0,ms=0,turn=0,rise=0;
  for(const s of S){ms+=s.ms;const p=s.p;rise+=p[0][1]-p.at(-1)[1];for(let i=1;i<p.length;i++){len+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);
-  if(i>1){let a=Math.atan2(p[i][1]-p[i-1][1],p[i][0]-p[i-1][0])-Math.atan2(p[i-1][1]-p[i-2][1],p[i-1][0]-p[i-2][0]);turn+=Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))}}
-  for(const q of p){hash=Math.imul(hash^Math.round(q[0]*7+q[1]*131),16777619)>>>0}}
- const b=bank(),sim=b.map(x=>dot(me.g,x.g));let word,pct;
+  if(i>1){let a=Math.atan2(p[i][1]-p[i-1][1],p[i][0]-p[i-1][0])-Math.atan2(p[i-1][1]-p[i-2][1],p[i-1][0]-p[i-2][0]);turn+=Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))}}}
+ const b=bank(),rough=b.map(x=>dot(me.g,x[0])+dot(me.g,x[1])),cut=[...rough].sort((x,y)=>y-x)[39],sim=b.map((x,i)=>rough[i]<cut?0:(alike(me.g,x[0])+alike(me.g,x[1]))/2);let word,pct,near4=[];
  if(n===1&&len<25)word=EGGS.dot;
  else if(n===1&&me.w>90&&me.h<me.w*.22)word=EGGS.one;
- else if(me.ink>.33)word=EGGS.full;
- else{const o=sim.map((s,i)=>[s-b[i].m,i]).sort((x,y)=>y[0]-x[0]),i=o[(hash>>>8)%8][1];word=WORDS[i];pct=Math.round(sim[i]*100)}
+ else if(full>.33)word=EGGS.full;
+ else{const fair=sim.map((v,i)=>v-b[i].m*FAIR),o=fair.map((v,i)=>[v,i]).sort((x,y)=>y[0]-x[0]).slice(0,4).map(([,i])=>({word:WORDS[i],pct:score(sim[i])}));({word,pct}=o[0]);near4=o}
  const v=len/Math.max(ms,1),A=n===1?'一筆到底，是果斷還是懶，羊看不出來':n<=3?`${n} 筆收工，懂得見好就收`:n<=7?`${n} 筆，看得出來有認真在亂畫`:`${n} 筆，你是不是忘記停了`;
  const B=len<25?'墨水幾乎沒用到，很環保':turn/len>.045?'線條繞來繞去，心裡有事但不說':v>1.6?'下筆飛快，像在簽掛號信':v<.35?'畫得很慢，疑似在想晚餐':rise>120?'筆勢往上衝，有上進的嫌疑':rise<-160?'一路往下墜，地心引力很滿意':'走勢平穩，像沒睡醒的心電圖';
- return{word,pct,read:`${A}。${B}。`}}
+ return{word,pct,near4,read:`${A}。${B}。`}}
 
 /* 揭曉 */
 const big=document.createElement('canvas');big.width=big.height=900;const bg=big.getContext('2d',{willReadFrequently:true});
@@ -245,7 +344,8 @@ const tmp=document.createElement('canvas');tmp.width=tmp.height=900;const bgSrc=
 function show(){mode='done';$('board').style.touchAction=pad.style.touchAction='pan-y';const[ch,line,yes,no]=result.word;target(ch);c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,900,900);c.drawImage(big,0,0);
  $('board').classList.remove('busy');look(300,600);$('mouth').setAttribute('d','M276 36q24 26 48 0');
  $('lead').textContent=`你的 2027 開運字是「${ch}」`;pad.setAttribute('aria-label','開運字：'+ch);
- $('line').textContent=line;$('read').textContent='筆跡鑑定：'+result.read+(result.pct==null?'':`跟「${ch}」的相似度 ${result.pct}%，夠了。`);$('yes').textContent=yes;$('no').textContent=no;
+ $('line').textContent=line;$('read').textContent='筆跡鑑定：'+result.read+(result.pct==null?'':`跟「${ch}」的相似度 ${result.pct}%，${result.pct>=85?'羊一眼就認出來':result.pct>=60?'夠了':'羊已經盡力了'}。`);$('yes').textContent=yes;$('no').textContent=no;
+ $('alt').hidden=!(result.near4||[]).length;$('alts').replaceChildren(...(result.near4||[]).filter(o=>o.word[0]!==ch).slice(0,3).map(o=>{const b=document.createElement('button');b.textContent=o.word[0];b.setAttribute('aria-label',`改成「${o.word[0]}」，相似度 ${o.pct}%`);b.onclick=()=>{result={...result,...o};show()};return b}));
  paint($('thumb').getContext('2d'),152/600);$('tools').hidden=true;$('res').hidden=false;$('say').textContent='純屬好玩，不準不負責';ui();save()}
 function reset(){run++;$('board').style.touchAction=pad.style.touchAction='';S=[];cur=null;result=null;mode='draw';c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,900,900);$('board').classList.remove('busy');
  $('mouth').setAttribute('d','M282 38q9 10 18 0 9 10 18 0');$('lead').textContent='隨便畫幾筆，決定你的 2027 開運字';pad.setAttribute('aria-label','畫圖區');$('tools').hidden=false;$('res').hidden=true;$('say').textContent='純屬好玩，不準不負責';look(300,300);ui();scrollTo(0,0);save()}
